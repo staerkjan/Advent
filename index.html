@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Unser Adventsrätsel</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Young+Serif&display=swap">
+<style>
+/* Winternacht-Papier: kühles Schneeweiß, Tintenblau, Preiselbeere als einziger Akzent, Tannengrün für Gelöstes. Eine Spalte, Gitter als Herzstück. */
+:root{
+  --bg:#EDF1F5;--panel:#FFFFFF;--cell:#FFFFFF;--ink:#17263A;--muted:#5A6A7D;--line:#C8D2DD;--grid:#3A4B60;
+  --accent:#B3263E;--on-accent:#FFFFFF;--hl:#F7E3E7;--hl-strong:#EFC1CB;--ok:#2B6A4C;--ok-soft:#DCEDE3;
+  --display:"Young Serif",Georgia,"Times New Roman",serif;--body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0E1622;--panel:#152131;--cell:#1B2939;--ink:#E4EBF3;--muted:#93A3B6;--line:#2B3A4D;--grid:#7D8DA1;
+  --accent:#F27A8E;--on-accent:#1A0B10;--hl:#3A2331;--hl-strong:#5B2D3F;--ok:#82CDA6;--ok-soft:#1B3A2C;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1622;--panel:#152131;--cell:#1B2939;--ink:#E4EBF3;--muted:#93A3B6;--line:#2B3A4D;--grid:#7D8DA1;
+  --accent:#F27A8E;--on-accent:#1A0B10;--hl:#3A2331;--hl-strong:#5B2D3F;--ok:#82CDA6;--ok-soft:#1B3A2C;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:780px;margin:0 auto;padding-block:28px 72px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:22px}
+.eyebrow{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);font-weight:600;margin:0}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(30px,6.5vw,44px);line-height:1.08;margin:6px 0 8px;text-wrap:balance}
+h2{font-family:var(--display);font-weight:400;font-size:24px;margin:0;text-wrap:balance}
+.status{color:var(--muted);margin:0;font-variant-numeric:tabular-nums}
+.progress{height:4px;background:var(--line);border-radius:2px;margin-top:12px;overflow:hidden}
+.progress span{display:block;height:100%;background:var(--ok);width:0;transition:width .4s ease}
+.cluebar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:10px;border-bottom:1px solid var(--line);min-height:48px;display:flex;gap:10px;align-items:baseline}
+.cluebar .n{font-weight:600;color:var(--accent);white-space:nowrap;font-variant-numeric:tabular-nums}
+.cluebar .q{min-width:0}
+.cluebar .hint{color:var(--muted)}
+.boardwrap{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;overflow-x:auto}
+.board{position:relative;margin:0 auto}
+.cell{position:absolute;border:1px solid var(--grid);background:var(--cell);display:flex;align-items:center;justify-content:center;font-weight:600;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.cell .num{position:absolute;top:1px;left:2px;font-size:9px;font-weight:500;color:var(--muted);line-height:1;letter-spacing:-.02em}
+.cell .ch{line-height:1}
+.cell.ok{background:var(--ok-soft)}.cell.ok .ch{color:var(--ok)}
+.cell.hl{background:var(--hl)}
+.cell.cur{background:var(--hl-strong)}
+.cell.bad .ch{color:var(--accent)}
+.cell.bad::before{content:"";position:absolute;left:20%;right:20%;bottom:4px;height:2px;background:var(--accent)}
+.cell.sol::after{content:"";position:absolute;inset:3px;border:1.5px solid var(--accent);border-radius:50%;opacity:.5;pointer-events:none}
+.cell .sidx{position:absolute;bottom:1px;right:2px;font-size:9px;font-weight:600;color:var(--accent);line-height:1}
+.cell .rev{color:var(--muted);font-weight:500}
+#kb{position:absolute;opacity:0;border:0;padding:0;margin:0;font-size:16px;caret-color:transparent;background:transparent;color:transparent;pointer-events:none}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{font:inherit;font-size:14px;font-weight:500;padding:9px 16px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--grid)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn:focus-visible,.clue:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.note{color:var(--muted);font-size:14px;margin:0}
+[hidden]{display:none!important}
+.section{display:flex;flex-direction:column;gap:12px}
+.sol-row{display:flex;gap:6px;flex-wrap:wrap}
+.sbox{width:40px;height:46px;border:1.5px solid var(--accent);border-radius:6px;display:grid;place-items:center;font-weight:600;font-size:20px;position:relative;background:var(--panel)}
+.sbox small{position:absolute;top:2px;left:4px;font-size:9px;color:var(--accent);font-weight:600}
+.finale{border:1.5px solid var(--accent);border-radius:14px;background:var(--panel);padding:20px 22px}
+.finale p{font-family:var(--display);font-size:20px;line-height:1.45;margin:0;max-width:60ch}
+.days{display:flex;flex-direction:column;gap:18px}
+.day h3{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:0 0 4px;display:flex;gap:8px;align-items:center}
+.chip{font-size:11px;letter-spacing:.04em;padding:2px 8px;border-radius:999px;background:var(--hl);color:var(--accent)}
+.day ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.clue{display:grid;grid-template-columns:2.4em minmax(0,1fr) auto;gap:10px;align-items:baseline;width:100%;text-align:left;padding:9px 10px;border:0;background:transparent;border-radius:8px;color:var(--ink);font:inherit;cursor:pointer}
+.clue:hover{background:var(--hl)}
+.clue.active{background:var(--hl)}
+.clue .no{font-weight:600;color:var(--accent);font-variant-numeric:tabular-nums}
+.clue .meta{color:var(--muted);font-size:13px;white-space:nowrap}
+.clue.done .no{color:var(--ok)}
+.clue.done .meta{color:var(--ok)}
+.wait{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:28px 24px;display:flex;flex-direction:column;gap:8px}
+.wait .big{font-family:var(--display);font-size:clamp(26px,5vw,34px);line-height:1.15;margin:0}
+.preview{border:1.5px dashed var(--grid);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:12px;background:var(--panel)}
+.preview h2{font-family:var(--body);font-size:15px;font-weight:600}
+.preview .row{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.preview label{font-size:14px;display:flex;gap:8px;align-items:center}
+.preview input[type=range]{width:220px;max-width:100%;accent-color:var(--accent)}
+.preview ul{margin:0;padding-left:18px;font-size:14px;color:var(--accent)}
+@media (prefers-reduced-motion:reduce){.progress span{transition:none}}
+</style>
+</head>
+<body>
+
+
+<div class="wrap">
+  <div id="preview" class="preview" hidden></div>
+  <header>
+    <p class="eyebrow" id="eyebrow">Adventsrätsel</p>
+    <h1>Unser Adventsrätsel</h1>
+    <p class="status" id="status"></p>
+    <div class="progress" id="progress"><span></span></div>
+  </header>
+
+  <div id="waiting" class="wait" hidden>
+    <p class="big">Am 1. Dezember öffnet sich das erste Türchen.</p>
+    <p class="note" id="countdown"></p>
+  </div>
+
+  <div id="game" class="section">
+    <div class="cluebar" id="cluebar"><span class="hint">Tippe auf ein Feld, um zu beginnen.</span></div>
+    <div class="boardwrap" id="boardwrap">
+      <div class="board" id="board"><div id="cells"></div><input id="kb" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" aria-label="Buchstaben eingeben" value=" "></div>
+    </div>
+    <div class="actions">
+      <button class="btn" id="checkBtn" type="button">Eingaben prüfen</button>
+      <p class="note" id="checkMsg"></p>
+    </div>
+    <p class="note">Umlaute werden als zwei Buchstaben geschrieben: Ä als AE, Ö als OE, Ü als UE, ß als SS. Jeden Tag kommen neue Wörter dazu.</p>
+  </div>
+
+  <div id="solSection" class="section" hidden>
+    <h2>Lösungswort</h2>
+    <p class="note">Die eingekreisten Felder ergeben zusammen ein Wort. Die letzten Buchstaben tauchen erst kurz vor Weihnachten auf.</p>
+    <div class="sol-row" id="solRow"></div>
+    <div class="finale" id="finale" hidden><p id="finaleText"></p></div>
+  </div>
+
+  <div id="clueSection" class="section">
+    <h2>Hinweise</h2>
+    <div class="days" id="days"></div>
+  </div>
+</div>
+
+<script>
+function buildLayout(words, solution) {
+  const cells = new Map();
+  const placed = [];
+  const warnings = [];
+  const wordCells = [];
+  let minR = 0, maxR = 0, minC = 0, maxC = 0, any = false;
+  const key = (r, c) => r + ',' + c;
+  const get = (r, c) => cells.get(key(r, c));
+
+  function canPlace(w, r, c, dir) {
+    const dr = dir === 'd' ? 1 : 0, dc = dir === 'a' ? 1 : 0;
+    if (get(r - dr, c - dc) || get(r + dr * w.length, c + dc * w.length)) return -1;
+    let x = 0;
+    for (let k = 0; k < w.length; k++) {
+      const rr = r + dr * k, cc = c + dc * k;
+      const e = get(rr, cc);
+      if (e) {
+        if (e.ch !== w[k] || e.dirs.has(dir)) return -1;
+        x++;
+      } else if (dir === 'a') {
+        if (get(rr - 1, cc) || get(rr + 1, cc)) return -1;
+      } else {
+        if (get(rr, cc - 1) || get(rr, cc + 1)) return -1;
+      }
+    }
+    return x === w.length ? -1 : x;
+  }
+
+  function put(word, r, c, dir) {
+    const dr = dir === 'd' ? 1 : 0, dc = dir === 'a' ? 1 : 0;
+    const keys = [];
+    for (let k = 0; k < word.w.length; k++) {
+      const rr = r + dr * k, cc = c + dc * k, kk = key(rr, cc);
+      let e = cells.get(kk);
+      if (!e) { e = { r: rr, c: cc, ch: word.w[k], dirs: new Set(), words: [] }; cells.set(kk, e); }
+      e.dirs.add(dir);
+      e.words.push(word.i);
+      keys.push(kk);
+      if (!any) { minR = maxR = rr; minC = maxC = cc; any = true; }
+      minR = Math.min(minR, rr); maxR = Math.max(maxR, rr);
+      minC = Math.min(minC, cc); maxC = Math.max(maxC, cc);
+    }
+    placed[word.i] = { r, c, dir };
+    wordCells[word.i] = keys;
+  }
+
+  words.forEach((word, idx) => {
+    const w = word.w;
+    if (idx === 0) { put(word, 0, 0, 'a'); return; }
+    let best = null;
+    for (const e of cells.values()) {
+      for (let k = 0; k < w.length; k++) {
+        if (w[k] !== e.ch) continue;
+        for (const dir of ['a', 'd']) {
+          if (e.dirs.has(dir)) continue;
+          const sr = dir === 'd' ? e.r - k : e.r;
+          const sc = dir === 'a' ? e.c - k : e.c;
+          const x = canPlace(w, sr, sc, dir);
+          if (x < 1) continue;
+          const er = dir === 'd' ? sr + w.length - 1 : sr;
+          const ec = dir === 'a' ? sc + w.length - 1 : sc;
+          const h = Math.max(maxR, er) - Math.min(minR, sr) + 1;
+          const wd = Math.max(maxC, ec) - Math.min(minC, sc) + 1;
+          const score = x * 4 - (h + wd) - Math.abs(h - wd) * 0.7;
+          if (!best || score > best.score) best = { score, sr, sc, dir };
+        }
+      }
+    }
+    if (best) {
+      put(word, best.sr, best.sc, best.dir);
+    } else {
+      put(word, maxR + 2, minC, 'a');
+      warnings.push('Wort ' + (word.i + 1) + ' (' + w + ') hat keinen gemeinsamen Buchstaben an passender Stelle und steht deshalb allein.');
+    }
+  });
+
+  const solCells = [];
+  if (solution) {
+    const used = new Set();
+    const n = solution.length, N = words.length;
+    for (let j = 0; j < n; j++) {
+      const letter = solution[j];
+      const target = Math.min(N - 1, Math.floor((j + 0.5) * N / n));
+      const order = [];
+      for (let d = 0; d < N; d++) {
+        if (target + d < N) order.push(target + d);
+        if (d > 0 && target - d >= 0) order.push(target - d);
+      }
+      let found = null;
+      for (const pass of [1, 2]) {
+        for (const wi of order) {
+          for (const kk of wordCells[wi]) {
+            const e = cells.get(kk);
+            if (e.ch !== letter || used.has(kk)) continue;
+            if (pass === 1 && e.words.length > 1) continue;
+            found = kk; break;
+          }
+          if (found) break;
+        }
+        if (found) break;
+      }
+      if (found) { used.add(found); solCells.push(found); }
+      else { solCells.push(null); warnings.push('Für den Buchstaben ' + letter + ' im Lösungswort gibt es kein passendes Feld.'); }
+    }
+  }
+
+  return { cells, placed, wordCells, warnings, solCells, bbox: { minR, maxR, minC, maxC } };
+}
+if (typeof module !== 'undefined') module.exports = { buildLayout };
+
+</script>
+<script>
+(function(){
+const DATA = {"v": "f0373e8d", "words": [{"d": 1, "w": "Rk9SU1RFUkxJTkRF", "q": "Wo haben wir uns kennengelernt?"}, {"d": 1, "w": "QURWRU5UU0tSQU5a", "q": "Ich bin rund, habe ein Loch und Deko, aber essen kann man mich nicht"}, {"d": 2, "w": "R0VST0xTVEVJTg==", "q": "Wie heißt der Ort, nach dem eine Wassermarke benannt ist und wo wir mal eine ganz kurze Auszeit hatten?"}, {"d": 2, "w": "U09OTkU=", "q": "Mich selber kann man nur schwer anschauen, ich sorge aber dafür, dass du alles andere siehst"}, {"d": 3, "w": "SEFFTkdFTUFUVEU=", "q": "Worin haben wir uns das erste Mal so richtig unterhalten"}, {"d": 3, "w": "U0NITkVFTUFOTg==", "q": "Ich bestehe aus drei Kugeln und meine Nase ist orange"}, {"d": 4, "w": "TElORFQ=", "q": "Ich komme aus der Schweiz, aber mein Museum steht in Köln"}, {"d": 4, "w": "QkFERU5QT1dFTEw=", "q": "Mein Name ist das meistbenutzte Passwort in der DPSG. Ich trage auf allen Bildern Hut."}, {"d": 5, "w": "RlJFTkNIVE9BU1Q=", "q": "Was gibt es an einem entspannten Sonntagmorgen?"}, {"d": 5, "w": "REVMQ09SU08=", "q": "Wie hieß das Restaurant, in dem wir mal viel zu viele Vorspeisen hatten?"}, {"d": 6, "w": "VFVFUktFSQ==", "q": "Woher kommt der Nikolaus?"}, {"d": 6, "w": "U0NIVUg=", "q": "Eigentlich ärgert man sich, wenn in mir etwas anderes drin ist als das, wofür ich gebaut wurde, aber an einem Tag im Jahr hofft man es ganz doll"}, {"d": 7, "w": "TUFOTlZPTUZBQ0g=", "q": "Bei welchem Lied singen wir sehr zuverlässig zusammen mit?"}, {"d": 7, "w": "T1JHRUw=", "q": "Wenn man nur einen Teil von mir sieht, könnte man denken, ich bin ein Klavier"}, {"d": 8, "w": "RkVJR0U=", "q": "Damit aus mir was wird, muss eine Wespe ihr Leben lassen"}, {"d": 8, "w": "S0VSTg==", "q": "Ich bin das Wichtigste einer Sache, aber auch das einzige Teil eines Objekts, das man nicht essen kann."}, {"d": 9, "w": "S0VSWkU=", "q": "Mich soll man nie alleine lassen, auch wenn ich ganz friedlich aussehe"}, {"d": 9, "w": "UlVET0xQSA==", "q": "Wer hat ein Erythem auf der Nase und ist für den Weihnachtsmann ganz wichtig?"}, {"d": 10, "w": "QkxVTUVO", "q": "Über mich freust du dich immer ganz besonders, auch wenn ich eigentlich nur schlechter werde mit der Zeit"}, {"d": 10, "w": "UEZJTkdTVFJPU0U=", "q": "Mich gibt es nur in einem Zeitraum im Jahr, und ich bin dein Liebling in meiner Kategorie"}, {"d": 11, "w": "RE9N", "q": "Mich gibt es in Aachen und Köln aber in z.B. Düsseldorf wird es mich nie geben"}, {"d": 11, "w": "U1RPTExFTg==", "q": "Mich kann man essen und betreten"}, {"d": 12, "w": "U09DS0VO", "q": "Um Weihnachten herum hänge ich an einer Leine vorm Kamin."}, {"d": 12, "w": "VEVNUEVSQVRVUg==", "q": "Du kannst mich nicht anfassen oder sehen und doch spürst du mich"}, {"d": 13, "w": "S09NTUVOU0lFUlVISUdOQUVIRVI=", "q": "Unser gemeinsames Album hat über 1600 Fotos. Was steht auf dem allerersten?"}, {"d": 13, "w": "UkVHRU5CT0dFTg==", "q": "An meinem Ende ist ein Schatz"}, {"d": 14, "w": "QkFTSUxJS1VN", "q": "Mich findest du auf Tomate-Mozzarella und in Cocktails"}, {"d": 14, "w": "QklC", "q": "Meine Abkürzung ist ein Palindrom. Eine meiner Art musste vor kurzem schließen"}, {"d": 15, "w": "TFVJU0VOU1RSQVNTRQ==", "q": "In welcher Straße haben wir uns das erste Mal geküsst?"}, {"d": 15, "w": "U0NITkVF", "q": "Ich falle, ohne mir wehzutun"}, {"d": 16, "w": "QU1TVEVSREFN", "q": "In welche Stadt haben wir einen Städtetrip zu deinem Geburtstag gemacht?"}, {"d": 16, "w": "S0FGRkVF", "q": "Ich komme von weit her und trotzdem gehöre ich zu jedem Morgen"}, {"d": 17, "w": "U1RFUk4=", "q": "Mich setzt man an Weihnachten auf die Spitze, so weit oben wie meine echten Freunde werde ich trotzdem nie sein"}, {"d": 17, "w": "V0FHRU4=", "q": "Am Himmel gibt es mich zweimal, einmal groß und einmal klein"}, {"d": 18, "w": "TEFMTFVNRQ==", "q": "Wie heißt das Kunstwerk am Rhein, an dem ich dich gefragt habe, ob du mit mir zusammen sein willst?"}, {"d": 18, "w": "UE9TVEtBUlRF", "q": "Meistens reise ich meinem Verfasser hinterher, weil er sich zu spät um mich kümmert, manchmal bleibe ich aber auch ganz fern"}, {"d": 19, "w": "V1VFUkZFTA==", "q": "Ich habe 21 Augen und entscheide über Glück und Pech"}, {"d": 19, "w": "S0FSVEU=", "q": "Mit mir kannst du deine Schulden begleichen, ich kann dir aber auch den Weg verraten."}, {"d": 20, "w": "U0FORA==", "q": "Ich bin direkt am Meer und auch da, wo an Wasser nicht zu denken ist"}, {"d": 20, "w": "UEVSTEU=", "q": "Ich wachse da, wo du nicht atmen kannst. Leute tragen mich um den Hals"}, {"d": 21, "w": "QU5HRUxBTUVSS0VM", "q": "Wer liebt Ischia mindestens so wie wir?"}, {"d": 21, "w": "WlVH", "q": "In mir kann man sitzen, gehen und stehen, obwohl ich mich bewege"}, {"d": 22, "w": "R1VSS0U=", "q": "Ich gehöre in den Salat und auf die Augen"}, {"d": 22, "w": "UEZJUlNJQ0g=", "q": "Ich habe einen Pelz, bin aber kein Tier. Für mich ist auch keins gestorben"}, {"d": 23, "w": "Qk9OTg==", "q": "Wo hab ich dir das erste Mal gesagt, dass ich dich liebe?"}, {"d": 23, "w": "U0NITkVFRU5HRUw=", "q": "Ich habe Flügel, bin kein Tier und verschwinde, wenn es warm wird"}, {"d": 24, "w": "S0FNSU4=", "q": "Wie kommt der Weihnachtsmann ins Haus?"}, {"d": 24, "w": "R0xPQ0tF", "q": "Ich hänge in Gebäuden und an Tieren"}], "s": "WlVTQU1NRU4=", "f": "SmVkZXMgV29ydCBlcnJhdGVuPyBOYSBkYW5uIGhhc3QgZHUgZGlyIGRpZSBHZXNjaGVua2UgYWJlciBhdWNoIHZlcmRpZW50LiBGcm9oZSBXZWlobmFjaHRlbiEgRGVpbiBKYW4h"};
+const YEAR = 2026;
+const PREVIEW = location.hash === '#vorschau';
+const words = DATA.words.map((x, i) => ({ i, day: x.d, w: atob(x.w), clue: x.q }));
+const SOLUTION = DATA.s ? atob(DATA.s) : '';
+const FINALE = DATA.f ? decodeURIComponent(escape(atob(DATA.f))) : '';
+const L = buildLayout(words, SOLUTION);
+const STORE = 'adventsraetsel-' + DATA.v;
+const $ = id => document.getElementById(id);
+
+let entries = {};
+try { entries = JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (e) { entries = {}; }
+function save(){ try { localStorage.setItem(STORE, JSON.stringify(entries)); } catch (e) {} }
+
+let previewDay = 24, showAnswers = false;
+let sel = null; // {wi, k}
+let wrong = new Set();
+let S = 34;
+
+function realDay(){
+  const now = new Date();
+  if (now.getFullYear() > YEAR) return 24;
+  if (now.getFullYear() < YEAR || now.getMonth() < 11) return 0;
+  return Math.min(24, now.getDate());
+}
+function today(){ return PREVIEW ? previewDay : realDay(); }
+function unlocked(){ const t = today(); return words.filter(w => w.day <= t); }
+function isSolved(wi){ return L.wordCells[wi].every(k => entries[k] === L.cells.get(k).ch); }
+const dirName = d => d === 'a' ? 'waagerecht' : 'senkrecht';
+const fmtDay = d => new Intl.DateTimeFormat('de-DE', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(YEAR, 11, d));
+
+function visibleSet(list){
+  const s = new Set();
+  list.forEach(w => L.wordCells[w.i].forEach(k => s.add(k)));
+  return s;
+}
+
+function render(){
+  const t = today();
+  const list = unlocked();
+  const open = new Set(list.map(w => w.i));
+  if (sel && !open.has(sel.wi)) sel = null;
+
+  $('waiting').hidden = t > 0;
+  $('game').hidden = t === 0;
+  $('clueSection').hidden = t === 0;
+  if (t === 0) {
+    const now = new Date(), start = new Date(YEAR, 11, 1);
+    const days = Math.ceil((start - now) / 86400000);
+    $('countdown').textContent = days > 1 ? 'Noch ' + days + ' Tage.' : 'Morgen geht es los.';
+    $('eyebrow').textContent = 'Adventsrätsel';
+    $('status').textContent = words.length + ' Wörter warten auf dich, jeden Tag ein paar neue.';
+    $('progress').hidden = true;
+    $('solSection').hidden = true;
+    return;
+  }
+  $('progress').hidden = false;
+  const solvedCount = list.filter(w => isSolved(w.i)).length;
+  $('eyebrow').textContent = 'Türchen ' + t + ' · ' + fmtDay(t);
+  let st = solvedCount + ' von ' + list.length + ' Wörtern gelöst';
+  if (solvedCount === list.length && t < 24) st += '. Morgen kommen neue dazu.';
+  $('status').textContent = st;
+  $('progress').firstElementChild.style.width = (list.length ? solvedCount / list.length * 100 : 0) + '%';
+
+  renderBoard(list, open);
+  renderClueBar();
+  renderClues(list, t);
+  renderSolution(list);
+}
+
+function renderBoard(list, open){
+  const vis = visibleSet(list);
+  let mr = Infinity, xr = -Infinity, mc = Infinity, xc = -Infinity;
+  vis.forEach(k => { const e = L.cells.get(k); mr = Math.min(mr, e.r); xr = Math.max(xr, e.r); mc = Math.min(mc, e.c); xc = Math.max(xc, e.c); });
+  const rows = xr - mr + 1, cols = xc - mc + 1;
+  const avail = $('boardwrap').clientWidth - 28;
+  S = Math.max(30, Math.min(44, Math.floor(avail / cols)));
+  const board = $('board');
+  board.style.width = (cols * S + 1) + 'px';
+  board.style.height = (rows * S + 1) + 'px';
+
+  const solved = new Set();
+  list.forEach(w => { if (isSolved(w.i)) L.wordCells[w.i].forEach(k => solved.add(k)); });
+  const selCells = sel ? new Set(L.wordCells[sel.wi]) : new Set();
+  const nums = {};
+  list.forEach(w => { const k = L.wordCells[w.i][0]; (nums[k] = nums[k] || []).push(w.i + 1); });
+  const solIdx = {};
+  L.solCells.forEach((k, j) => { if (k) solIdx[k] = j + 1; });
+
+  let html = '';
+  vis.forEach(k => {
+    const e = L.cells.get(k);
+    const cls = ['cell'];
+    if (solved.has(k)) cls.push('ok');
+    if (selCells.has(k)) cls.push('hl');
+    if (sel && sel.k === k) cls.push('cur');
+    if (wrong.has(k)) cls.push('bad');
+    if (solIdx[k]) cls.push('sol');
+    const v = entries[k];
+    let inner = '';
+    if (nums[k]) inner += '<span class="num">' + nums[k].join('·') + '</span>';
+    if (v) inner += '<span class="ch">' + v + '</span>';
+    else if (showAnswers) inner += '<span class="ch rev">' + e.ch + '</span>';
+    if (solIdx[k]) inner += '<span class="sidx">' + solIdx[k] + '</span>';
+    html += '<div class="' + cls.join(' ') + '" data-k="' + k + '" style="left:' + ((e.c - mc) * S) + 'px;top:' + ((e.r - mr) * S) + 'px;width:' + (S + 1) + 'px;height:' + (S + 1) + 'px;font-size:' + Math.round(S * 0.5) + 'px"' +
+      ' role="gridcell" aria-label="' + (v ? 'Buchstabe ' + v : 'leeres Feld') + '">' + inner + '</div>';
+  });
+  $('cells').innerHTML = html;
+  const kb = $('kb');
+  if (kb.value !== ' ') kb.value = ' ';
+  if (sel) {
+    const e = L.cells.get(sel.k);
+    kb.style.left = ((e.c - mc) * S) + 'px'; kb.style.top = ((e.r - mr) * S) + 'px';
+    kb.style.width = S + 'px'; kb.style.height = S + 'px';
+  }
+}
+
+function focusKb(){
+  const kb = $('kb'); if (!kb) return;
+  try { kb.focus({ preventScroll: true }); } catch (e) { kb.focus(); }
+  try { kb.setSelectionRange(1, 1); } catch (e) {}
+}
+
+function renderClueBar(){
+  const bar = $('cluebar');
+  if (!sel) { bar.innerHTML = '<span class="hint">Tippe auf ein Feld oder einen Hinweis, um zu beginnen.</span>'; return; }
+  const w = words[sel.wi];
+  bar.innerHTML = '<span class="n">' + (w.i + 1) + ' ' + dirName(L.placed[w.i].dir) + '</span><span class="q">' + esc(w.clue) + ' (' + w.w.length + ')</span>';
+}
+
+function renderClues(list, t){
+  const byDay = {};
+  list.forEach(w => (byDay[w.day] = byDay[w.day] || []).push(w));
+  const days = Object.keys(byDay).map(Number).sort((a, b) => b - a);
+  let html = '';
+  days.forEach(d => {
+    html += '<div class="day"><h3>' + fmtDay(d) + (d === t ? ' <span class="chip">Neu</span>' : '') + '</h3><ul>';
+    byDay[d].forEach(w => {
+      const done = isSolved(w.i);
+      const active = sel && sel.wi === w.i;
+      html += '<li><button type="button" class="clue' + (done ? ' done' : '') + (active ? ' active' : '') + '" data-wi="' + w.i + '">' +
+        '<span class="no">' + (w.i + 1) + '</span><span>' + esc(w.clue) + '</span><span class="meta">' + (done ? 'gelöst' : w.w.length + ' · ' + dirName(L.placed[w.i].dir)) + '</span></button></li>';
+    });
+    html += '</ul></div>';
+  });
+  $('days').innerHTML = html;
+}
+
+function renderSolution(list){
+  if (!SOLUTION) { $('solSection').hidden = true; return; }
+  $('solSection').hidden = false;
+  const vis = visibleSet(list);
+  let html = '', allRight = true;
+  L.solCells.forEach((k, j) => {
+    const v = k && vis.has(k) ? (entries[k] || '') : '';
+    if (!k || entries[k] !== L.cells.get(k).ch || !vis.has(k)) allRight = false;
+    html += '<div class="sbox"><small>' + (j + 1) + '</small>' + v + '</div>';
+  });
+  $('solRow').innerHTML = html;
+  $('finale').hidden = !(allRight && FINALE);
+  $('finaleText').textContent = FINALE;
+}
+
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+function openWordsAt(k){
+  const open = new Set(unlocked().map(w => w.i));
+  return L.cells.get(k).words.filter(wi => open.has(wi));
+}
+
+function selectCell(k){
+  const ws = openWordsAt(k);
+  if (!ws.length) return;
+  let wi;
+  if (sel && sel.k === k && ws.length > 1) wi = ws.find(x => x !== sel.wi);
+  else if (sel && ws.includes(sel.wi)) wi = sel.wi;
+  else if (sel && ws.length > 1) wi = ws.find(x => L.placed[x].dir === L.placed[sel.wi].dir) ?? ws[0];
+  else wi = ws[0];
+  sel = { wi, k };
+  render(); focusKb();
+}
+
+function selectWord(wi){
+  const cellsOf = L.wordCells[wi];
+  const k = cellsOf.find(x => !entries[x]) || cellsOf[0];
+  sel = { wi, k };
+  render(); focusKb();
+  const el = document.querySelector('.cell[data-k="' + k + '"]');
+  if (el) { const bw = $('boardwrap'); const x = el.offsetLeft - bw.clientWidth / 2; bw.scrollTo({ left: Math.max(0, x), behavior: 'smooth' }); }
+}
+
+function typeLetter(ch){
+  if (!sel) return;
+  entries[sel.k] = ch; wrong.delete(sel.k);
+  const cs = L.wordCells[sel.wi]; const i = cs.indexOf(sel.k);
+  if (i < cs.length - 1) sel.k = cs[i + 1];
+  save();
+}
+function backspace(){
+  if (!sel) return;
+  const cs = L.wordCells[sel.wi]; const i = cs.indexOf(sel.k);
+  if (entries[sel.k]) { delete entries[sel.k]; wrong.delete(sel.k); }
+  else if (i > 0) { sel.k = cs[i - 1]; delete entries[sel.k]; wrong.delete(sel.k); }
+  save();
+}
+function normalize(str){
+  return str.toUpperCase().replace(/Ä/g, 'AE').replace(/Ö/g, 'OE').replace(/Ü/g, 'UE').replace(/ß/g, 'SS').replace(/[^A-Z]/g, '');
+}
+function onInput(ev){
+  const kb = ev.target; const val = kb.value;
+  if (val.length === 0) { backspace(); }
+  else { normalize(val.slice(1) || (val.trim() ? val : '')).split('').forEach(typeLetter); }
+  render(); focusKb();
+}
+function move(dr, dc){
+  if (!sel) return;
+  const e = L.cells.get(sel.k);
+  const vis = visibleSet(unlocked());
+  for (let n = 1; n < 40; n++) {
+    const k = (e.r + dr * n) + ',' + (e.c + dc * n);
+    if (vis.has(k)) {
+      const ws = openWordsAt(k);
+      const want = dc !== 0 ? 'a' : 'd';
+      const wi = ws.find(x => L.placed[x].dir === want) ?? ws[0];
+      sel = { wi, k }; render(); focusKb(); return;
+    }
+    if (!L.cells.has(k)) return;
+  }
+}
+function onKey(ev){
+  const map = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] };
+  if (ev.key === 'Backspace') { ev.preventDefault(); backspace(); render(); focusKb(); }
+  else if (map[ev.key]) { ev.preventDefault(); move(...map[ev.key]); }
+  else if (ev.key === 'Enter' || ev.key === 'Tab') {
+    ev.preventDefault();
+    const list = unlocked(); if (!list.length) return;
+    const idx = sel ? list.findIndex(w => w.i === sel.wi) : -1;
+    const next = list[(idx + (ev.shiftKey ? -1 : 1) + list.length) % list.length];
+    selectWord(next.i);
+  }
+  else if (ev.key.length === 1 && !ev.metaKey && !ev.ctrlKey) {
+    const n = normalize(ev.key);
+    if (n) { ev.preventDefault(); n.split('').forEach(typeLetter); render(); focusKb(); }
+  }
+}
+
+$('board').addEventListener('pointerdown', ev => {
+  const c = ev.target.closest('.cell'); if (!c) return;
+  ev.preventDefault(); selectCell(c.dataset.k);
+});
+$('days').addEventListener('click', ev => {
+  const b = ev.target.closest('.clue'); if (!b) return;
+  selectWord(Number(b.dataset.wi));
+  $('cluebar').scrollIntoView({ block: 'nearest' });
+});
+$('checkBtn').addEventListener('click', () => {
+  wrong = new Set();
+  const vis = visibleSet(unlocked());
+  let filled = 0;
+  vis.forEach(k => { if (entries[k]) { filled++; if (entries[k] !== L.cells.get(k).ch) wrong.add(k); } });
+  $('checkMsg').textContent = !filled ? 'Noch keine Buchstaben eingetragen.' : wrong.size ? wrong.size + (wrong.size === 1 ? ' Buchstabe ist' : ' Buchstaben sind') + ' noch falsch. Sie sind rot unterstrichen.' : 'Alles, was du eingetragen hast, stimmt.';
+  render();
+});
+let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(render, 120); });
+
+if (PREVIEW) {
+  const p = $('preview'); p.hidden = false;
+  const b = L.bbox;
+  p.innerHTML = '<h2>Vorschau für Jan</h2>' +
+    '<p class="note">Diese Leiste siehst nur du über den Link mit #vorschau am Ende. Ohne den Zusatz zeigt die Seite automatisch den Stand des heutigen Tages.</p>' +
+    '<div class="row"><label for="pvDay">Tag <input id="pvDay" type="range" min="0" max="24" step="1" value="24"> <strong id="pvDayOut">24</strong></label>' +
+    '<label for="pvAns"><input id="pvAns" type="checkbox"> Lösungen einblenden</label>' +
+    '<button class="btn" id="pvClear" type="button">Eingaben löschen</button></div>' +
+    '<p class="note">' + words.length + ' Wörter, Rätselgröße am 24.: ' + (b.maxR - b.minR + 1) + ' × ' + (b.maxC - b.minC + 1) + ' Felder.</p>' +
+    (L.warnings.length ? '<ul>' + L.warnings.map(w => '<li>' + esc(w) + '</li>').join('') + '</ul>' : '<p class="note">Alle Wörter hängen am Rätsel.</p>');
+  $('pvDay').addEventListener('input', e => { previewDay = Number(e.target.value); $('pvDayOut').textContent = previewDay; render(); });
+  $('pvAns').addEventListener('change', e => { showAnswers = e.target.checked; render(); });
+  $('pvClear').addEventListener('click', () => { entries = {}; wrong = new Set(); save(); render(); });
+}
+
+$('kb').addEventListener('input', onInput);
+$('kb').addEventListener('keydown', onKey);
+render();
+})();
+</script>
+
+</body>
+</html>
